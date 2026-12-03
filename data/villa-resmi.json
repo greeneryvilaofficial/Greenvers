@@ -1,0 +1,34 @@
+{
+  "nama": "Greenery Villa",
+  "domain_resmi": [
+    "greeneryvilaofficial.github.io"
+  ],
+  "instagram_resmi": "@greeneryvilla.official",
+  "wa_resmi": "6282343487310",
+  "email_resmi": "greeneryvilaofficial@gmail.com",
+  "lokasi": "Parongpong, Lembang, Bandung Barat",
+  "villa": [
+    {
+      "id": "palem",
+      "nama": "Villa Palem",
+      "kapasitas": 50,
+      "harga_weekday": 9000000,
+      "harga_weekend": 11500000
+    },
+    {
+      "id": "saffron",
+      "nama": "Villa Saffron",
+      "kapasitas": 20,
+      "harga_weekday": 8000000,
+      "harga_weekend": 10000000
+    },
+    {
+      "id": "areca",
+      "nama": "Villa Areca",
+      "kapasitas": 20,
+      "harga_weekday": 6500000,
+      "harga_weekend": 8000000
+    }
+  ],
+  "batas_harga_curiga_persen": 50
+}
