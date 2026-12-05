@@ -10,14 +10,20 @@ Proyek ini juga dibuat karena banyak penawaran booking villa palsu yang mengatas
 Greenvers/
 ├── index.html            <- Situs utama + bagian Cek Keaslian + Cek Tamu
 ├── data/
-│   └── villa-resmi.json  <- Data resmi villa (domain, WA, IG, harga, kapasitas)
+│   ├── villa-resmi.json  <- Data resmi villa (domain, WA, IG, harga, kapasitas)
+│   └── laporan-palsu.json <- Domain penipuan terverifikasi (diisi pengelola)
+├── css/
+│   └── enhance.css       <- Tipografi, animasi, suasana (Hutan/Pagi/Senja/Malam)
 ├── js/
+│   ├── enhance.js        <- Interaksi: reveal kata, kunang-kunang, tilt, magnet
 │   ├── checker.js        <- Otak Cek Keaslian (3 cek: domain, harga, kontak)
 │   └── cek-tamu.js       <- Cek Tamu untuk pengelola (catatan tamu bermasalah)
 ├── README.md
 ├── .github/workflows/    <- Deploy GitHub Pages
 ├── robots.txt, sitemap.xml
-└── gambar, logo, bird.mp3 <- Aset situs
+├── images/               <- Semua foto dan logo (.webp, .jpg, .png)
+├── favicon.ico, bird.mp3 <- Tetap di root
+└── google8fdb....html    <- Verifikasi Google Search Console
 ```
 
 ## 1. Cek Keaslian Villa (publik)
@@ -27,6 +33,11 @@ Ada di bagian "Cek keaslian villa" pada halaman utama. Membandingkan yang diteri
 - **Cek kontak:** nomor WhatsApp atau Instagram beda dari yang resmi: palsu.
 
 `data/villa-resmi.json` berisi data resmi dan **boleh publik**. Perbarui kalau harga, nomor, atau akun berubah.
+
+### Skor, lapor, bagikan
+- **Skor 0-100 + alasan:** tiap cek mengurangi skor (domain mirip -60, domain asing -30, harga jauh di bawah -40, kontak beda -55). 80+ AMAN, 50-79 WASPADA, di bawah 50 BAHAYA. Setiap alasan ditampilkan dengan tanda ✅ ⚠️ ❌.
+- **Laporkan link palsu:** mengirim laporan ke WhatsApp resmi atau membuka GitHub Issue berisi detail. Pengelola memverifikasi dulu, lalu menambah domainnya ke `data/laporan-palsu.json` supaya semua pengunjung otomatis diperingatkan. Isi daftar itu hanya domain situs, bukan data pribadi orang.
+- **Bagikan hasil:** tombol WhatsApp dan salin pesan. Pesan berisi tautan yang langsung menjalankan cek yang sama.
 
 ## 2. Cek Tamu (khusus pengelola)
 Buka `https://greeneryvilaofficial.github.io/Greenvers/#cek-tamu`. Tidak ada di menu.
