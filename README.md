@@ -15,7 +15,7 @@ Greenvers/
 ├── css/
 │   └── enhance.css       <- Tipografi, animasi, suasana (Hutan/Pagi/Senja/Malam)
 ├── js/
-│   ├── enhance.js        <- Interaksi: reveal kata, kunang-kunang, tilt, magnet
+│   ├── enhance.js        <- Interaksi: reveal kata, tilt, magnet
 │   ├── checker.js        <- Otak Cek Keaslian (3 cek: domain, harga, kontak)
 │   └── cek-tamu.js       <- Cek Tamu untuk pengelola (catatan tamu bermasalah)
 ├── README.md
@@ -29,7 +29,7 @@ Greenvers/
 ## 1. Cek Keaslian Villa (publik)
 Ada di bagian "Cek keaslian villa" pada halaman utama. Membandingkan yang diterima calon tamu dengan `data/villa-resmi.json`:
 - **Cek domain:** domain bukan resmi tapi namanya mirip Greenery Villa: bahaya, kemungkinan besar palsu.
-- **Cek harga:** di bawah 50% harga normal: harga tidak wajar. Di bawah harga normal: tanyakan alasannya.
+- **Cek harga per villa:** harga dibandingkan dengan tarif resmi villa yang dipilih (weekday sampai weekend/libur). Di dalam rentang: sesuai. Di bawah tarif: waspada. Di bawah 50% tarif: tidak wajar. Tanpa memilih villa, harga dicocokkan ke semua villa. Tarifnya diambil langsung dari data `VILLAS` di `index.html`, jadi ikut berubah kalau harga di situs diubah.
 - **Cek kontak:** nomor WhatsApp atau Instagram beda dari yang resmi: palsu.
 
 `data/villa-resmi.json` berisi data resmi dan **boleh publik**. Perbarui kalau harga, nomor, atau akun berubah.
