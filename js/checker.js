@@ -26,10 +26,19 @@ function jalankan(){
     else if(resmi.domain_resmi.indexOf(h)>-1||(h==='wa.me'&&link.indexOf(resmi.wa_resmi)>-1)||(h==='instagram.com'&&normIg(link)===normIg(resmi.instagram_resmi)))add('✅','Link <b>'+esc(h)+'</b> adalah kanal resmi.','Link '+h+' adalah kanal resmi.',0);
     else if(mirip(h))add('❌','Domain <b>'+esc(h)+'</b> memakai nama mirip Greenery Villa tapi bukan domain resmi.','Domain '+h+' mirip nama villa tapi bukan domain resmi.',PEN.domainMirip);
     else add('❌','Domain <b>'+esc(h)+'</b> bukan kanal resmi kami.','Domain '+h+' bukan kanal resmi.',PEN.domainAsing)}
-  if(harga){var v=resmi.villa.filter(function(x){return x.id===villaId})[0],acuan=v?v.harga_weekday:Math.min.apply(null,resmi.villa.map(function(x){return x.harga_weekday})),nama=v?v.nama:'villa termurah kami',batas=acuan*resmi.batas_harga_curiga_persen/100;
-    if(harga<batas)add('❌','Harga '+rp(harga)+' jauh di bawah harga resmi '+nama+' ('+rp(acuan)+').','Harga '+rp(harga)+' jauh di bawah harga resmi '+rp(acuan)+'.',PEN.hargaJauh);
-    else if(harga<acuan)add('⚠️','Harga '+rp(harga)+' di bawah harga resmi '+nama+' ('+rp(acuan)+'). Tanyakan alasannya.','Harga '+rp(harga)+' di bawah harga resmi '+rp(acuan)+'.',PEN.hargaRendah);
-    else add('✅','Harga '+rp(harga)+' wajar untuk '+nama+'.','Harga '+rp(harga)+' wajar.',0)}
+  if(harga){var V=resmi.villa,v=V.filter(function(x){return x.id===villaId})[0];
+    var tar=function(x){return x.nama+' '+rp(x.harga_weekday)+' (weekday) / '+rp(x.harga_weekend)+' (weekend & libur)'};
+    var semua=V.map(tar).join('; '),k=resmi.batas_harga_curiga_persen/100;
+    if(v){var lo=v.harga_weekday,hi=v.harga_weekend;
+      if(harga<lo*k)add('❌','Harga '+rp(harga)+' jauh di bawah tarif resmi. Tarif resmi '+esc(tar(v))+'.','Harga '+rp(harga)+' jauh di bawah tarif resmi '+v.nama+' ('+rp(lo)+' - '+rp(hi)+').',PEN.hargaJauh);
+      else if(harga<lo)add('⚠️','Harga '+rp(harga)+' di bawah tarif resmi terendah. Tarif resmi '+esc(tar(v))+'.','Harga '+rp(harga)+' di bawah tarif resmi '+v.nama+' ('+rp(lo)+' - '+rp(hi)+').',PEN.hargaRendah);
+      else if(harga<=hi)add('✅','Harga '+rp(harga)+' sesuai tarif resmi. Tarif resmi '+esc(tar(v))+'.','Harga '+rp(harga)+' sesuai tarif resmi '+v.nama+'.',0);
+      else add('⚠️','Harga '+rp(harga)+' di atas tarif resmi tertinggi. Kalau ini total beberapa malam, bagi per malam. Tarif resmi '+esc(tar(v))+'.','Harga '+rp(harga)+' di atas tarif resmi '+v.nama+'.',10)}
+    else{var cocok=V.filter(function(x){return harga>=x.harga_weekday&&harga<=x.harga_weekend}),minLo=Math.min.apply(null,V.map(function(x){return x.harga_weekday})),maxHi=Math.max.apply(null,V.map(function(x){return x.harga_weekend}));
+      if(cocok.length)add('✅','Harga '+rp(harga)+' cocok dengan tarif resmi <b>'+cocok.map(function(x){return esc(x.nama)}).join('</b> atau <b>')+'</b>. Pilih villanya agar pengecekan lebih tepat.','Harga '+rp(harga)+' cocok dengan tarif resmi '+cocok.map(function(x){return x.nama}).join(' / ')+'.',0);
+      else if(harga<minLo*k)add('❌','Harga '+rp(harga)+' jauh di bawah semua tarif resmi. Tarif resmi: '+esc(semua)+'.','Harga '+rp(harga)+' jauh di bawah semua tarif resmi.',PEN.hargaJauh);
+      else if(harga<minLo)add('⚠️','Harga '+rp(harga)+' di bawah semua tarif resmi. Tarif resmi: '+esc(semua)+'.','Harga '+rp(harga)+' di bawah semua tarif resmi.',PEN.hargaRendah);
+      else add('⚠️','Harga '+rp(harga)+' di atas tarif resmi tertinggi ('+rp(maxHi)+'). Tarif resmi: '+esc(semua)+'.','Harga '+rp(harga)+' di atas semua tarif resmi.',10)}}
   if(kontak){
     if(isPhone(kontak)){if(normPhone(kontak)===resmi.wa_resmi)add('✅','Nomor WhatsApp sama dengan nomor resmi.','Nomor WA sesuai resmi.',0);else add('❌','Nomor <b>'+esc(kontak)+'</b> berbeda dari WhatsApp resmi ('+waResmi()+').','Nomor '+kontak+' beda dari WA resmi.',PEN.kontakBeda)}
     else{var ig=normIg(kontak);if(ig===normIg(resmi.instagram_resmi))add('✅','Instagram '+esc(resmi.instagram_resmi)+' adalah akun resmi.','IG sesuai resmi.',0);else add('❌','Instagram <b>@'+esc(ig)+'</b> beda dari akun resmi '+esc(resmi.instagram_resmi)+'.','IG @'+ig+' beda dari '+resmi.instagram_resmi+'.',PEN.kontakBeda)}}
@@ -73,7 +82,9 @@ function salin(t){var m=$('ck-msg');function ok(){m.textContent='Pesan tersalin.
 function init(){
   var b=$('ck-btn');if(!b)return;
   Promise.all([fetch('data/villa-resmi.json').then(function(r){if(!r.ok)throw 0;return r.json()}),fetch('data/laporan-palsu.json').then(function(r){return r.ok?r.json():{domain_palsu:[]}}).catch(function(){return{domain_palsu:[]}})]).then(function(a){
-    resmi=a[0];palsu=(a[1].domain_palsu||[]).map(host);
+    resmi=a[0];
+    if(typeof VILLAS!=='undefined'){resmi.villa=Object.keys(VILLAS).map(function(k){var j=resmi.villa.filter(function(x){return x.id===k})[0]||{};return{id:k,nama:VILLAS[k].name,kapasitas:j.kapasitas,harga_weekday:VILLAS[k].weekday,harga_weekend:VILLAS[k].weekend}})}
+    palsu=(a[1].domain_palsu||[]).map(host);
     $('ck-villa').innerHTML='<option value="">Tidak tahu / semua villa</option>'+resmi.villa.map(function(v){return'<option value="'+v.id+'">'+esc(v.nama)+'</option>'}).join('');
     b.disabled=false;b.addEventListener('click',jalankan);
     var q=new URLSearchParams(location.search);
