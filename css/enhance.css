@@ -3,7 +3,7 @@
 @property --bg-deep{syntax:'<color>';inherits:true;initial-value:#0f2218}
 @property --surface{syntax:'<color>';inherits:true;initial-value:#243f30}
 @property --surface-light{syntax:'<color>';inherits:true;initial-value:#2d5040}
-@property --accent{syntax:'<color>';inherits:true;initial-value:#7ED98A}
+@property --accent{syntax:'<color>';inherits:true;initial-value:#C9A96E}
 :root{transition:--bg .9s ease,--bg-deep .9s ease,--surface .9s ease,--surface-light .9s ease,--accent .9s ease}
 html[data-mood="pagi"]{--bg:#23493a;--bg-deep:#15332a;--surface:#2b5442;--surface-light:#366652;--accent:#B7F0A9;--border:rgba(183,240,169,.22)}
 html[data-mood="senja"]{--bg:#3a2b24;--bg-deep:#24170f;--surface:#4a372d;--surface-light:#5a453a;--accent:#FFB070;--border:rgba(255,176,112,.24)}
@@ -45,7 +45,7 @@ nav.gx-hide{transform:translateY(-110%)}
 .gx-mood button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;transition:transform .25s}
 .gx-mood button:hover{transform:scale(1.15)}
 .gx-mood button[aria-pressed="true"]{border-color:#fff}
-.gx-mood [data-m=hutan]{background:#7ED98A}.gx-mood [data-m=pagi]{background:#B7F0A9}.gx-mood [data-m=senja]{background:#FFB070}.gx-mood [data-m=malam]{background:#8DB8FF}
+.gx-mood [data-m=hutan]{background:#C9A96E}.gx-mood [data-m=pagi]{background:#B7F0A9}.gx-mood [data-m=senja]{background:#FFB070}.gx-mood [data-m=malam]{background:#8DB8FF}
 @media (max-width:640px){.gx-mood .gx-lbl{display:none}.gx-mood{padding-left:8px}}
 
 @media (prefers-reduced-motion:reduce){
@@ -71,3 +71,44 @@ nav.gx-hide{transform:translateY(-110%)}
 #cek-keaslian .ck-act{font:inherit;font-size:14px;font-weight:600;border-radius:10px;padding:9px 14px;border:1px solid var(--border);background:var(--surface);color:#f4faf5;cursor:pointer}
 #cek-keaslian .ck-act:hover{border-color:var(--accent)}
 #cek-keaslian .ck-rep{color:#ff9a9a;border-color:rgba(255,122,122,.5)}
+
+/* ── Sistem rasio emas (φ = 1.618) ──
+   Warna: 61,8% hijau hutan · 23,6% permukaan · 14,6% emas.
+   Spasi: deret Fibonacci. Tata letak: kolom 1,618 : 1. Teks: skala dan line-height φ. */
+:root{
+  --phi:1.618;--gold:#C9A96E;--gold-light:#F5D49A;--gold-deep:#C08840;
+  --accent:#C9A96E;--border:rgba(201,169,110,.22);
+  --s1:8px;--s2:13px;--s3:21px;--s4:34px;--s5:55px;--s6:89px;--s7:144px;
+  --heading:'Fraunces','Playfair Display',Georgia,serif;
+  --fs-hero:clamp(2.5rem,6.8vw,5.8rem);--fs-section:clamp(2rem,4.2vw,3.6rem);--fs-gallery:clamp(2.1rem,5.2vw,4.6rem);--fs-contact:clamp(2.2rem,5.2vw,4.6rem)}
+body{line-height:var(--phi)}
+.hero-title,.section-title,.gallery-title,.contact-title{font-weight:600;font-optical-sizing:auto}
+.hero-title{line-height:1.05}
+.hero-title .gold{font-style:italic}
+.hero-sub,.t-text,.feature-desc,.contact-sub,.gallery-sub{line-height:var(--phi)}
+.section-eyebrow::before{content:"";display:inline-block;width:var(--s5);height:1px;margin-right:var(--s3);vertical-align:middle;background:linear-gradient(90deg,transparent,var(--gold))}
+.section,.features,.gallery,.testimonials,.booking-section{padding-block:clamp(var(--s5),9vw,var(--s6));border-top:1px solid var(--border)}
+.hero{position:relative}
+.hero-inner{position:relative;z-index:1}
+.gx-spiral-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.gx-spiral{position:absolute;right:2%;top:50%;width:min(56vw,660px);aspect-ratio:165/112;translate:0 -50%;background:url(../images/golden-spiral.svg) center/contain no-repeat;opacity:.17;animation:gx-spin 180s linear infinite}
+@keyframes gx-spin{to{rotate:360deg}}
+@media (min-width:901px){
+  .hero-inner{grid-template-columns:1.618fr 1fr;gap:var(--s5)}
+  .hero-right{justify-self:end;width:100%;max-width:420px}
+}
+@media (prefers-reduced-motion:reduce){.gx-spiral{animation:none}}
+
+/* ── Kartu villa: ukuran, sentuhan, dan warna belakang seragam ── */
+.villa-flip-inner{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .75s cubic-bezier(.45,.05,.15,1),scale .2s ease}
+.villa-flip-inner:active{scale:.985}
+.villa-flip-inner:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.villa-front{background:linear-gradient(165deg,var(--surface),var(--bg-deep))}
+.villa-back{background:linear-gradient(165deg,var(--surface) 0%,var(--bg-deep) 72%);border:1px solid var(--border)}
+@media (hover:none){.villa-flip:hover .villa-flip-inner:not(.flipped){transform:none}}
+@media (min-width:900px){.villa-grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:899px){
+  .villa-grid{display:flex;gap:var(--s3);overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-inline:-16px;padding:var(--s2) 16px var(--s3)}
+  .villa-grid::-webkit-scrollbar{display:none}
+  .villa-flip{flex:0 0 min(78vw,340px);scroll-snap-align:center}
+}
