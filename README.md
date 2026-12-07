@@ -5,6 +5,12 @@ Live: https://greeneryvilaofficial.github.io/Greenvers/
 
 Proyek ini juga dibuat karena banyak penawaran booking villa palsu yang mengatasnamakan Greenery Villa. Karena itu situs punya dua alat: cek keaslian untuk calon tamu, dan cek tamu untuk pengelola.
 
+## Sistem desain (rasio emas φ = 1,618)
+- **Warna:** 61,8% hijau hutan (latar), 23,6% hijau permukaan (kartu), 14,6% emas champagne (aksen: #C9A96E, terang #F5D49A, tua #C08840). Pemilih suasana (Hutan/Pagi/Senja/Malam) mengganti seluruh palet.
+- **Tata letak:** hero memakai kolom 1,618 : 1 (kartu villa sengaja dibuat sama besar); jarak antar-bagian memakai deret Fibonacci (8, 13, 21, 34, 55, 89, 144 px).
+- **Tipografi:** judul Fraunces (serif lembut), isi Inter, line-height φ (1,618), ukuran judul fluid mengikuti lebar layar.
+- **Ornamen:** spiral emas pelan berputar di latar hero, garis emas tipis pemisah bagian.
+
 ## Struktur repo
 ```
 Greenvers/
@@ -19,12 +25,16 @@ Greenvers/
 │   ├── checker.js        <- Otak Cek Keaslian (3 cek: domain, harga, kontak)
 │   └── cek-tamu.js       <- Cek Tamu untuk pengelola (catatan tamu bermasalah)
 ├── README.md
-├── .github/workflows/    <- Deploy GitHub Pages
+├── scripts/validate.py   <- Validasi sebelum deploy (JSON, rujukan file, sitemap, data publik)
+├── .github/workflows/deploy.yml <- Validasi + deploy GitHub Pages (satu workflow)
 ├── robots.txt, sitemap.xml
 ├── images/               <- Semua foto dan logo (.webp, .jpg, .png)
 ├── favicon.ico, bird.mp3 <- Tetap di root
 └── google8fdb....html    <- Verifikasi Google Search Console
 ```
+
+## Deploy otomatis
+Setiap push ke `main` menjalankan `.github/workflows/deploy.yml`: validasi (sintaks JS, JSON, semua rujukan gambar/file ada, sitemap tidak kosong, folder `data/` hanya berisi data publik), lalu merakit folder `_site` berisi file situs saja (README, `scripts/`, dan `.github/` tidak ikut terbit), memperbarui tanggal sitemap, dan deploy. Pull request hanya divalidasi, tidak dideploy. Di Settings > Pages, sumber harus "GitHub Actions".
 
 ## 1. Cek Keaslian Villa (publik)
 Ada di bagian "Cek keaslian villa" pada halaman utama. Membandingkan yang diterima calon tamu dengan `data/villa-resmi.json`:
