@@ -1,37 +1,74 @@
-name: Deploy static content to Pages
+# Deploy Greenery Villa (Greenvers) ke GitHub Pages.
+# Satu workflow menggantikan deploy.yml dan static.yml yang sebelumnya dobel
+# (keduanya jalan di push ke main dan berebut deploy). Hapus static.yml dari repo.
+#
+# Alur: validasi (juga untuk pull request) -> rakit folder _site berisi file situs saja -> deploy.
+name: Deploy Greenery Villa ke Pages
 
 on:
   push:
+    branches: ["main"]
+  pull_request:
     branches: ["main"]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# Satu deploy dalam satu waktu; deploy yang sedang jalan tidak dibatalkan.
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  validate:
+    name: Validasi situs
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v6
+
+      - name: Cek sintaks JavaScript
+        run: |
+          for f in js/*.js; do node --check "$f" && echo "OK $f"; done
+
+      - name: Cek data, rujukan gambar/file, sitemap, dan robots
+        run: python3 scripts/validate.py
+
+  deploy:
+    name: Deploy ke GitHub Pages
+    needs: validate
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: '.'
+      - name: Rakit folder situs (_site)
+        run: |
+          mkdir _site
+          cp index.html robots.txt sitemap.xml favicon.ico bird.mp3 _site/
+          cp google*.html _site/ 2>/dev/null || true
+          cp -r css js data images _site/
+          # Perbarui tanggal sitemap otomatis sesuai waktu deploy
+          sed -i "s#<lastmod>[^<]*</lastmod>#<lastmod>$(date -u +%F)</lastmod>#g" _site/sitemap.xml
+          echo "Isi _site:" && find _site -type f | wc -l
 
-      - name: Deploy to GitHub Pages
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - name: Deploy ke GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
