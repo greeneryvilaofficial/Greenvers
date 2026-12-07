@@ -38,6 +38,18 @@ $$('.hero-title,.section-title,.gallery-title,.contact-title,#ck-judul').forEach
 $$('.hero-sub,.section-eyebrow,.contact-eyebrow,.gallery-sub,.contact-sub,.feature-card,.testimonial-card,.gallery-item,.villa-tab,.rv-form-wrap,.hero-right,.ck-grid').forEach(function(el){
   el.classList.add('gx-r');var i=Array.prototype.indexOf.call(el.parentNode.children,el);el.style.setProperty('--d',(i%6)*80+'ms');io.observe(el)});
 
+/* Kartu villa: perilaku sentuh seragam (satu kartu terbuka, ketuk luar untuk menutup, bisa lewat keyboard) */
+var vc=['vpCard','vsCard','vaCard'].map(function(id){return d.getElementById(id)}).filter(Boolean);
+vc.forEach(function(c){c.setAttribute('role','button');c.setAttribute('tabindex','0');c.setAttribute('aria-pressed','false');
+  c.addEventListener('click',function(){vc.forEach(function(o){if(o!==c)o.classList.remove('flipped')})});
+  c.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();c.click()}});
+  new MutationObserver(function(){c.setAttribute('aria-pressed',String(c.classList.contains('flipped')))}).observe(c,{attributes:true,attributeFilter:['class']})});
+d.addEventListener('click',function(e){if(!e.target.closest('.villa-flip'))vc.forEach(function(o){o.classList.remove('flipped')})});
+
+/* Spiral emas di hero */
+var hero=d.querySelector('.hero');
+if(hero){var w=d.createElement('div');w.className='gx-spiral-wrap';w.setAttribute('aria-hidden','true');w.innerHTML='<div class="gx-spiral"></div>';hero.insertBefore(w,hero.firstChild)}
+
 /* Tilt dan magnet (perangkat dengan mouse) */
 if(fine&&!rm){
   $$('.feature-card,.testimonial-card').forEach(function(el){
